@@ -71,9 +71,3 @@ List the API calls you expect to support by your server with a brief description
 ### Stock API
 
 There are several open stock price APIs on the web. Research and find one or more you might use for the project. As in the previous section, show the API calls or calls you might use to get current stocks and their sell/buy prices. 
-
-
-
-
-
-

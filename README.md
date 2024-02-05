@@ -1,1 +1,80 @@
-## A repository for CS3100 term project
+# A repository for CS3100 term project
+
+## Description
+The Stock Trading Simulation Web App is a dynamic and interactive platform designed to simulate the real-world stock market trading environment. It’s a game where players can experience the thrill and strategy of stock trading without any actual financial risk.
+
+From a player’s perspective, the game begins with registration and the allocation of a starting cash account. Players can then engage in buying and selling actions based on real-time NYSE prices, with the ultimate goal of maximizing the value of their portfolio by the end of the game. The game also offers optional features such as viewing competitors’ portfolios, tracking their own trading activities, and adapting to transaction fees. This provides an opportunity for players to learn about the stock market, develop trading strategies, and understand the impact of market trends on their portfolio.
+
+From an admin’s perspective, they have the power to create and manage games. They set the starting time and amount for each game, maintain player login and profile information, and declare the winner based on the highest portfolio value at the end of the game. Admins also have the ability to customize game rules, providing flexibility in how the game is played.
+
+### Screens
+Homepage
+![Homepage](hompage.jpeg)
+Trading Screen
+![Trading](stockInfo.jpeg)
+
+## Features
+|ID|Name|Access By|Short Description|Expected Implementation|Source of Idea|
+|--|----|---------|-----------------|--------|--------------|
+| 01  | Player Registration             | Player    | Players register for a specific game               | Must implement           | Project instructions    |
+| 02  | Game Duration                   | Admin     | Configure start/end of each game individually      | Likely to be done        | Lots of other games I know |
+| 03  | Moving Average                  | Player    | An added feature to candlestick charts             | Probably not unless it's easy | [Investopedia](https://www.investopedia.com/terms/m/movingaveragechart.asp#:~:text=A%20moving%20average%20(MA)%20chart,data%20for%20each%20time%20period.) |
+| 04  | Starting Cash Account           | Player    | Provides all players a starting cash account in their portfolio | Must implement |                  Project instructions      |
+| 05  | Buy and Sell Actions            | Player    | Allows players to buy and sell stocks at the current NYSE prices | Must implement | Project instructions                       |
+| 06  | Portfolio Tracking              | Player    | Keeps track of each player’s portfolio and its value | Must implement | Project instructions                       |
+| 07  | Winner Declaration              | Admin     | Declares a winner at the end of the game           | Must implement | Project instructions                      |
+| 08  | Player Login and Profile Information | Admin | Maintains player login and profile information | Must implement | Project instructions                       |
+| 09  | Game Creation                   | Admin     | Allows admin users to create games                 | Must implement | Project instructions              |
+| 10  | Competitor’s Portfolios Viewing | Player    | Optional viewing of competitor’s portfolios       | Likely to be done        | Project instructions             |
+| 11  | Transaction Fees                | Player    | Optional costs to buy/sell transactions (fees)    | Likely to be done        | Project instructions            |
+| 12  | Trade and Activity Tracking      | Player    | Tracks all trades and activities of a player during the game | Likely to be done | Project instructions             |
+| 13  | Game Configuration              | Admin     | Time and starting amount game configuration      | Likely to be done        | Project instructions             |
+| 14  | Leaderboard                     | Player    | Displays a ranking of players based on their portfolio values | Must implement | Inspired by Videogames         |
+| 15  | Market Trends                   | Player    | Shows the overall trends in the stock market      | Likely to be done        | Inspired by pre-existing apps        |
+| 16  | Game History                    | Player    | Allows players to view their past games and performances | Likely to be done | Inspired by Videogames          |
+| 17  | Game Invitations                | Player    | Allows players to invite others to join a game     | Probably not unless easy | Inspired by Videogames         |
+| 18  | Game Notifications              | Player    | Sends notifications about game updates            | Likely to be done        | Inspired by Videogames          |
+| 19  | Admin Dashboard                 | Admin     | Provides an overview of all games                  | Must implement           |    Project Instructions    |
+| 20  | Player Management               | Admin     | Allows admins to manage player accounts            | Must implement           | Inspired by Videogames         |
+| 21  | Game Rules Customization        | Admin     | Allows admins to customize game rules              | Likely to be done        | AI Chatbot         |
+| 22  | Stock Updates                  | Player    | Provides real-time updates on stock prices         | Must implement           | AI Chatbot         |
+| 23  | Portfolio Analysis             | Player    | Provides analysis of a player’s portfolio          | Likely to be done        | AI Chatbot          |
+| 24  | Stock Recommendations          | Player    | Suggests stocks to buy or sell based on trends      | Probably not unless easy | AI Chatbot          |
+| 25  | Game Duration Setting          | Admin     | Allows admins to set the duration of a game        | Must implement           | AI Chatbot          |
+| 26  | Player Communication            | Player    | Allows players to communicate with each other      | Probably not unless easy | AI Chatbot         |
+| 27  | Stock Watchlist                 | Player    | Allows players to create a watchlist of stocks     | Likely to be done        | AI Chatbot         |
+| 28  | Game Statistics                | Admin     | Provides statistics about each game                | Must implement           | AI Chatbot         |
+| 29  | Player Activity Log             | Admin     | Allows admins to view a log of player activities   | Must implement           | AI Chatbot        |
+| 30  | Stock History                   | Player    | Shows the price history of a stock                 | Likely to be done        | AI Chatbot        |
+
+## Implementation
+
+### Tools and packages
+I plan on using the following tools and packages for this project: 
+* Frontend: HTML, CSS, JavaScript, React
+* Backend: Node.js with Express.js and Mocha.js
+* Database: MongoDB (a NoSQL DBMS) for storing data.
+
+
+### App API
+
+List of API calls expected to be supported by the server:
+
+1. GET /portfolio?player=*playername*&game=*gameid*:  
+   responds with the current portfolio of the player
+
+2. POST /sell?player=*playername*&game=*gameid*&stock=tickersymbol*&quant=*nnn*:
+    requests that a pretend sale is made within the game
+    responds indicating stock sale success or not and the price
+
+3. POST /buy?player=playername&game=gameid&stock=tickersymbol*&quant=nnn: Requests that a pretend purchase is made within the game, responds indicating stock purchase success or not and the price
+4. GET /leaderboard?game=gameid: Responds with the current leaderboard of the game
+5. GET /history?player=playername: Responds with the player’s game history
+
+### Stock API
+
+For the Stock API, we could use the Alpha Vantage API. Here are some API calls we might use:
+
+* GET https://www.alphavantage.co/query?function=GLOBAL_QUOTE&symbol=tickersymbol*&apikey=demo: This API call gets the global quote for a specific stock symbol.
+
+* GET https://www.alphavantage.co/query?function=TIME_SERIES_DAILY&symbol=tickersymbol*&apikey=demo: This API call gets the daily time series (date, open, high, low, close, volume) of the equity specified.
