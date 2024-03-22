@@ -32,8 +32,8 @@ describe('POST /updateAllStocks', function() {
     tests.forEach(function(test){
         it(`POST /updateAllStocks ${test.name}`, async function() {
             
-            let response = await request.post('/updateAllStocks')
-                                        .send({ date: test.args[0] })
+            let response = await request.post('/updateAllStocks/2024-03-20')
+                                        .send()
                                         .set('Content-Type', 'application/json');   
 
             assert.equal(test.expected, response.status)
