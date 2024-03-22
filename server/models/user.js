@@ -73,10 +73,10 @@ export class User {
             return 'Username must be at least 3 characters long';
         }
 
-        // Check if the username contains only alphanumeric characters
-        if (!/^[a-zA-Z0-9]+$/.test(username)) {
-            return 'Username must contain only letters and numbers';
-        }
+        // // Check if the username contains only alphanumeric characters
+        // if (!/^[a-zA-Z0-9]+$/.test(username)) {
+        //     return 'Username must contain only letters and numbers';
+        // }
 
         // Check if the username is not already in use
         let collection = await getUserInfoCollection();
