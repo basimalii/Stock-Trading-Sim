@@ -7,6 +7,163 @@ From a player’s perspective, the game begins with registration and the allocat
 
 From an admin’s perspective, they have the power to create and manage games. They set the starting time and amount for each game, maintain player login and profile information, and declare the winner based on the highest portfolio value at the end of the game. Admins also have the ability to customize game rules, providing flexibility in how the game is played.
 
+# Stock Trading Game Part-II
+
+This API provides functionality for a stock trading game. It allows users to register as players, buy and sell stocks, view their portfolios, and end the game to determine the winner.
+
+## Endpoints
+
+### 1. Create Admin
+- **Description:** Creates a new admin user for authorization.
+- **Method:** POST
+- **Endpoint:** /createAdmin
+- **Request Body:**
+    ```json
+    {
+        "username": "admin1",
+        "password": "adminpass"
+    }
+    ```
+- **Response:** 200 OK
+
+### 2. Create Game
+- **Description:** Creates a new game.
+- **Method:** POST
+- **Endpoint:** /createGame
+- **Request Body:**
+    ```json
+    {
+        "adminUsername": "admin1",
+        "password": "adminpass",
+        "startingCash": 1000
+    }
+    ```
+- **Response:** 200 OK
+
+### 3. Register Player
+- **Description:** Registers a new player for the game.
+- **Method:** POST
+- **Endpoint:** /registerPlayer
+- **Request Body:**
+    ```json
+    {
+        "gameId": "f10426b8-6eb4-4e7a-92d7-0eda34f8d465",
+        "playerUsername": "player1",
+        "password": "p1pass"
+    }
+    ```
+- **Response:** 200 OK
+
+### 4. Buy Stock
+- **Description:** Allows a player to buy stocks.
+- **Method:** POST
+- **Endpoint:** /buyStock
+- **Request Body:**
+    ```json
+    {
+        "username": "player1",
+        "stockSymbol": "A",
+        "quantity": 2
+    }
+    ```
+- **Response:** 200 OK
+
+### 5. Sell Stock
+- **Description:** Allows a player to sell stocks.
+- **Method:** POST
+- **Endpoint:** /sellStock
+- **Request Body:**
+    ```json
+    {
+        "username": "player1",
+        "stockSymbol": "A",
+        "quantity": 2
+    }
+    ```
+- **Response:** 200 OK
+
+### 6. Get Portfolio
+- **Description:** Retrieves a player's portfolio.
+- **Method:** GET
+- **Endpoint:** /portfolio/:playerUsername
+- **Response:** 200 OK
+
+### 7. Get Transactions
+- **Description:** Retrieves a player's transaction history.
+- **Method:** GET
+- **Endpoint:** /getTransactions/:playerUsername
+- **Response:** 200 OK
+
+### 8. End Game
+- **Description:** Ends the game and determines the winner.
+- **Method:** POST
+- **Endpoint:** /endGame
+- **Response:** 200 OK
+
+## Example API Calls
+
+### Fetch All Stocks from polygon.io and write into a MongoDB Collection
+POST 
+http://localhost:3000/updateAllStocks/2024-03-20
+
+### Create Admin
+POST 
+http://localhost:3000/createAdmin
+{ 
+    "username": "admin1",
+    "password": "adminpass"
+}
+
+### Create Game
+POST
+http://localhost:3000/createGame
+{
+    "adminUsername": "admin1",
+    "password": "adminpass",
+    "startingCash": 1000
+}
+
+
+### Register Player
+
+POST
+http://localhost:3000/registerPlayer
+{
+    "gameId": "f10426b8-6eb4-4e7a-92d7-0eda34f8d465",
+    "playerUsername": "player1",
+    "password": "p1pass"
+}
+
+### Buy Stock
+POST
+http://localhost:3000/buyStock
+{
+    "username": "player1",
+    "stockSymbol": "A",
+    "quantity": 2
+}
+
+### Sell Stock
+POST
+http://localhost:3000/sellStock
+{
+    "username": "player1",
+    "stockSymbol": "A",
+    "quantity": 2
+}
+### Get Portfolio
+GET
+http://localhost:3000/portfolio/player1
+
+### Get Transactions
+GET
+http://localhost:3000/getTransactions/player1
+
+###  End Game
+POST
+http://localhost:3000/endGame
+
+
 ### Screens
 Homepage
 ![Homepage](hompage.jpeg)
