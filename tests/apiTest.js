@@ -10,6 +10,7 @@ after(async () => {
 })
 
 const adminId = uuidv4();
+const playerId = uuidv4();
 
 describe('POST /updateAllStocks', function() {
     var tests = [{ name: 'attempt1', args: ["2024-03-20"], expected: 200}];
@@ -58,7 +59,7 @@ describe('POST /registerPlayer', function() {
         let response = await request.post('/registerPlayer')
             .send({
                 "gameId": "f10426b8-6eb4-4e7a-92d7-0eda34f8d465",
-                "playerUsername": uuidv4(),
+                "playerUsername": playerId,
                 "password": "p1pass"
             })
             .set('Content-Type', 'application/json');
@@ -66,3 +67,56 @@ describe('POST /registerPlayer', function() {
         assert.equal(200, response.status);
     });
 });
+
+describe('POST /buyStock', function() {
+    it('should return 200 when buying stock', async function() {
+        let response = await request.post('/buyStock')
+            .send({
+                "username": playerId,
+                "stockSymbol": "A",
+                "quantity": 2
+            })
+            .set('Content-Type', 'application/json');
+
+        assert.equal(200, response.status);
+    });
+});
+
+describe('POST /sellStock', function() {
+    it('should return 200 when selling stock', async function() {
+        let response = await request.post('/sellStock')
+            .send({
+                "username": playerId,
+                "stockSymbol": "A",
+                "quantity": 2
+            })
+            .set('Content-Type', 'application/json');
+
+        assert.equal(200, response.status);
+    });
+});
+
+describe('GET /portfolio/:playerUsername', function() {
+    it('should return 200 when getting player portfolio', async function() {
+        let response = await request.get('/portfolio/player1');
+
+        assert.equal(200, response.status);
+    });
+});
+
+describe('GET /getTransactions/:playerUsername', function() {
+    it('should return 200 when getting player transactions', async function() {
+        let response = await request.get('/getTransactions/player1');
+
+        assert.equal(200, response.status);
+    });
+});
+
+describe('POST /endGame', function() {
+    it('should return 200 when ending the game', async function() {
+        let response = await request.post('/endGame');
+
+        assert.equal(200, response.status);
+    });
+});
+
