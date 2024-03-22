@@ -12,13 +12,44 @@ From an admin’s perspective, they have the power to create and manage games. T
 # Stock Trading Game Part-II
 
 ## How to run the server and test the APIs?
-Ensure that you are connected to MongoDB at `localhost:3000`. Navigate to the project folder in the terminal and install the required dependencies using `npm install`. Then, start the server by running `node server/app.js` or `npm run dev`. To run the unit tests, use `npm run test` or `npx mocha tests/apiTest.js`.
+Ensure that you are connected to MongoDB at `localhost:3000`. Navigate to the project folder in the terminal and install the required dependencies using `npm install`. Then, start the server by running `node server/app.js` or `npm run dev`. To run the unit tests, use `npm run test` or `npx mocha tests/apiTest.js`. All tests are passing.
+
+Make sure to make the requests in the following order initially, to ensure the database is correctly set up.
+
+    // routes
+    app.post('/updateAllStocks/:date', writeAllStocksToCollection);
+    app.post('/createAdmin', createAdmin);
+    app.post('/createGame', createGame);
+    app.post('/registerPlayer', registerPlayer);
+    app.post('/buyStock', buyStock);
+    app.post('/sellStock', sellStock);
+    app.get('/portfolio/:playerUsername', getPortfolio);
+    app.get('/getTransactions/:playerUsername', getPlayerTransactions);
+    app.post('/endGame', endGame);
 
 ---
 
-# Some Assumptions & Limitations
+**Some Assumptions & Limitations**
 * Due to the unavailability of free real-time data APIs, stock data is fetched from `api.polygon.io` for a specific date. It does not provide data for the current day before the closing time. Stock prices for buying and selling are based on the lowest and highest prices, respectively, for a stock symbol on the given date. Multiple API calls were avoided due to the lack of real-time updates for free plan members of polygon.io.
  
+---
+
+## Layout of Files & Folders
+
+- **server/app.js**: Main server file with Express setup and route handling.
+- **models/**: Contains MongoDB schema and methods for database interaction.
+- **routes/**: Defines API endpoints and their corresponding handlers.
+- **utils/**: Holds utility functions for database operations and other common tasks.
+- **tests/**: Contains unit tests for API endpoints.
+
+## Architecture of JavaScript Code Files
+
+- **Server Initialization**: `app.js` sets up Express server and middleware.
+- **Database Models**: `models/` files define MongoDB schema and methods.
+- **API Routes**: `api.js` defines endpoints and request handling.
+- **Utility Functions**: `db.js` in `utils/` has functions for common tasks.
+- **Testing**: `tests/` contains unit tests for API endpoints.
+  
 ---
 ## Features
 This API provides functionality for the stock trading game. It allows users to register as players, buy and sell stocks, view their own and competitor's portfolios, and end the game to determine the winner.
