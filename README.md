@@ -7,10 +7,36 @@ From a player’s perspective, the game begins with registration and the allocat
 
 From an admin’s perspective, they have the power to create and manage games. They set the starting time and amount for each game, maintain player login and profile information, and declare the winner based on the highest portfolio value at the end of the game. Admins also have the ability to customize game rules, providing flexibility in how the game is played.
 
+---
+
 # Stock Trading Game Part-II
 
-This API provides functionality for a stock trading game. It allows users to register as players, buy and sell stocks, view their portfolios, and end the game to determine the winner.
+## How to run the server and test the APIs?
+Ensure that you are connected to MongoDB at `localhost:3000`. Navigate to the project folder in the terminal and install the required dependencies using `npm install`. Then, start the server by running `node server/app.js` or `npm run dev`. To run the unit tests, use `npm run test` or `npx mocha tests/apiTest.js`.
 
+---
+
+# Some Assumptions & Limitations
+* Due to the unavailability of free real-time data APIs, stock data is fetched from `api.polygon.io` for a specific date. It does not provide data for the current day before the closing time. Stock prices for buying and selling are based on the lowest and highest prices, respectively, for a stock symbol on the given date. Multiple API calls were avoided due to the lack of real-time updates for free plan members of polygon.io.
+ 
+---
+
+This API provides functionality for the stock trading game. It allows users to register as players, buy and sell stocks, view their own and competitor's portfolios, and end the game to determine the winner.
+The 9 implemented features and their respective endpoints are as follows:
+
+* Register players for the game `app.post('/registerPlayer', registerPlayer)`
+* Provide all players with a starting cash account in their portfolio `app.post('/createGame', createGame)`
+* Allow player buy and sell actions at the current NYSE prices `app.post('/buyStock', buyStock)` & `app.post('/sellStock', sellStock)`
+* Keep track of each player's portfolio and its value `app.get('/portfolio/:playerUsername', getPortfolio)`
+* Declare a winner at the end of the game `app.post('/endGame', endGame)`
+* Maintain player login and profile information. (Maintaining in the MongoDB collection called `userInfo`)
+* Admin users that can create games  `app.post('/createAdmin', createAdmin)`
+
+Additional features:
+* Optional viewing of competitor's portfolios `app.get('/portfolio/:playerUsername', getPortfolio)`
+* Tracking all trades and activities of a player during the game `app.get('/getTransactions/:playerUsername', getPlayerTransactions)`
+
+---
 ## Endpoints
 
 ### 1. Create Admin
@@ -163,7 +189,8 @@ http://localhost:3000/getTransactions/player1
 POST
 http://localhost:3000/endGame
 
-
+------
+# Project Part-I
 ### Screens
 Homepage
 ![Homepage](hompage.jpeg)
