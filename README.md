@@ -20,7 +20,7 @@ Ensure that you are connected to MongoDB at `localhost:3000`. Navigate to the pr
 * Due to the unavailability of free real-time data APIs, stock data is fetched from `api.polygon.io` for a specific date. It does not provide data for the current day before the closing time. Stock prices for buying and selling are based on the lowest and highest prices, respectively, for a stock symbol on the given date. Multiple API calls were avoided due to the lack of real-time updates for free plan members of polygon.io.
  
 ---
-
+## Features
 This API provides functionality for the stock trading game. It allows users to register as players, buy and sell stocks, view their own and competitor's portfolios, and end the game to determine the winner.
 The 9 implemented features and their respective endpoints are as follows:
 
@@ -32,7 +32,7 @@ The 9 implemented features and their respective endpoints are as follows:
 * Maintain player login and profile information. (Maintaining in the MongoDB collection called `userInfo`)
 * Admin users that can create games  `app.post('/createAdmin', createAdmin)`
 
-Additional features:
+### Additional features:
 * Optional viewing of competitor's portfolios `app.get('/portfolio/:playerUsername', getPortfolio)`
 * Tracking all trades and activities of a player during the game `app.get('/getTransactions/:playerUsername', getPlayerTransactions)`
 
@@ -129,20 +129,17 @@ Additional features:
 ## Example API Calls
 
 ### Fetch All Stocks from polygon.io and write into a MongoDB Collection
-POST 
-http://localhost:3000/updateAllStocks/2024-03-20
+* POST http://localhost:3000/updateAllStocks/2024-03-20
 
 ### Create Admin
-POST 
-http://localhost:3000/createAdmin
+* POST http://localhost:3000/createAdmin
 { 
     "username": "admin1",
     "password": "adminpass"
 }
 
 ### Create Game
-POST
-http://localhost:3000/createGame
+* POST http://localhost:3000/createGame
 {
     "adminUsername": "admin1",
     "password": "adminpass",
@@ -152,8 +149,7 @@ http://localhost:3000/createGame
 
 ### Register Player
 
-POST
-http://localhost:3000/registerPlayer
+* POST http://localhost:3000/registerPlayer
 {
     "gameId": "f10426b8-6eb4-4e7a-92d7-0eda34f8d465",
     "playerUsername": "player1",
@@ -161,8 +157,7 @@ http://localhost:3000/registerPlayer
 }
 
 ### Buy Stock
-POST
-http://localhost:3000/buyStock
+* POST http://localhost:3000/buyStock
 {
     "username": "player1",
     "stockSymbol": "A",
@@ -170,24 +165,20 @@ http://localhost:3000/buyStock
 }
 
 ### Sell Stock
-POST
-http://localhost:3000/sellStock
+* POST http://localhost:3000/sellStock
 {
     "username": "player1",
     "stockSymbol": "A",
     "quantity": 2
 }
 ### Get Portfolio
-GET
-http://localhost:3000/portfolio/player1
+* GET http://localhost:3000/portfolio/player1
 
 ### Get Transactions
-GET
-http://localhost:3000/getTransactions/player1
+* GET http://localhost:3000/getTransactions/player1
 
 ###  End Game
-POST
-http://localhost:3000/endGame
+* POST http://localhost:3000/endGame
 
 ------
 # Project Part-I
