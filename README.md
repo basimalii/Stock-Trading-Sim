@@ -12,29 +12,33 @@ From an admin’s perspective, they have the power to create and manage games. T
 # Stock Trading Game Part-III
 The UI implementation for the Stock Trading Game Part-III offers a seamless and intuitive experience for users to buy and sell stocks, manage portfolios, and compete in the game. Designed UI with HTML, CSS, and JavaScript, it provides a visually appealing and user-centric design that enhances the overall stock trading simulation experience.
 
-### Video Demo Link:
-[[Link to the Google Drive folder](https://drive.google.com/drive/u/1/folders/1FITcuZoQKNp3QNOZ_pKAItdV_3KktOxH)]
+* *Updated the description for Part-II as well to reflect some new changes made after implementing the UI [04-06-2024]*
+
+## Video Demo Link:
+👉 [Link to the Google Drive folder](https://drive.google.com/drive/u/1/folders/1FITcuZoQKNp3QNOZ_pKAItdV_3KktOxH)
 
 ---
 
 # Stock Trading Game Part-II
 
 ## How to run the server and test the APIs?
-Ensure that you are connected to MongoDB at `localhost:3000`. Navigate to the project folder in the terminal and install the required dependencies using `npm install`. Then, start the server by running `node server/app.js` or `npm run dev`. To run the unit tests, use `npm run test` or `npx mocha tests/apiTest.js`. All tests are passing.
+Ensure that your MongoDB server is running and you are connected to MongoDB [`brew services start mongodb-community` & `brew services stop mongodb-community` for MacOS]. We are using `localhost:3000` for this project. Navigate to the project folder in the terminal and install the required dependencies using `npm install`. Then, start the server by running `node server/app.js` or `npm run dev`. To run the unit tests, use `npm run test` or `npx mocha tests/apiTest.js`. All 10 tests are passing.
 
-Make sure to make the requests in the following order initially, to ensure the database is correctly set up.
+Make sure to make the requests in the following order initially, to ensure the database is correctly set up. I have provided example API calls for all the API endpoints at the end of Part-II description.
 
+```
     // routes
-    app.post('/updateAllStocks/:date', writeAllStocksToCollection);
-    app.post('/createAdmin', createAdmin);
+    app.post('/updateAllStocks', writeAllStocksToCollection);
+    app.post('/createUser', createUser)
     app.post('/createGame', createGame);
-    app.post('/registerPlayer', registerPlayer);
+    app.get('/getCurrentGameSessions', getCurrentGameSessions);
+    app.post('/addPlayerToGame', addPlayerToGame);
     app.post('/buyStock', buyStock);
     app.post('/sellStock', sellStock);
     app.get('/portfolio/:playerUsername', getPortfolio);
     app.get('/getTransactions/:playerUsername', getPlayerTransactions);
     app.post('/endGame', endGame);
-
+ ```
 ---
 
 **Some Assumptions & Limitations**
@@ -63,161 +67,161 @@ Make sure to make the requests in the following order initially, to ensure the d
 This API provides functionality for the stock trading game. It allows users to register as players, buy and sell stocks, view their own and competitor's portfolios, and end the game to determine the winner.
 The 9 implemented features and their respective endpoints are as follows:
 
-* Register players for the game `app.post('/registerPlayer', registerPlayer)`
-* Provide all players with a starting cash account in their portfolio `app.post('/createGame', createGame)`
-* Allow player buy and sell actions at the current NYSE prices `app.post('/buyStock', buyStock)` & `app.post('/sellStock', sellStock)`
-* Keep track of each player's portfolio and its value `app.get('/portfolio/:playerUsername', getPortfolio)`
-* Declare a winner at the end of the game `app.post('/endGame', endGame)`
-* Maintain player login and profile information. (Maintaining in the MongoDB collection called `userInfo`)
-* Admin users that can create games  `app.post('/createAdmin', createAdmin)`
+* Register players for the game
+  ```
+  app.post('/addPlayerToGame', addPlayerToGame);
+  ```
+* Provide all players with a starting cash account in their portfolio
+  ```
+  app.post('/createGame', createGame)
+  ```
+* Allow player buy and sell actions at the current NYSE prices
+  ```
+  app.post('/buyStock', buyStock)` & `app.post('/sellStock', sellStock)
+  ```
+* Keep track of each player's portfolio and its value
+  ```
+  app.get('/portfolio/:playerUsername', getPortfolio)
+  ```
+* Declare a winner at the end of the game
+  ```
+  app.post('/endGame', endGame)
+  ```
+* Maintain player login and profile information.
+  ```
+  Maintaining in the MongoDB collection called `userInfo`
+  ```
+* Admin users that can create games
+  ```
+  app.post('/createUser', createUser)
+  ```
 
 ### Additional features:
-* Optional viewing of competitor's portfolios `app.get('/portfolio/:playerUsername', getPortfolio)`
-* Tracking all trades and activities of a player during the game `app.get('/getTransactions/:playerUsername', getPlayerTransactions)`
+* Keeping track of all trades and activities of a player during the game
+  ```
+  app.get('/getTransactions/:playerUsername', getPlayerTransactions);
+  ```
+* View competitor's portfolio
+  ```
+  app.get('/portfolio/:playerUsername', getPortfolio)
+  ```
 
 ---
+## Tests
+<img width="464" alt="image" src="https://github.com/CS3100W24/project-basimalii/assets/113080842/f70576e7-a51f-4238-94af-0d95a6a9dba1">
+
+---
+
 ## Endpoints
 
-### 1. Create Admin
-- **Description:** Creates a new admin user for authorization.
+### 1. Update All Stocks
+- **Description:** Fetches all stock data from `api.polygon.io` and writes it to the database.
 - **Method:** POST
-- **Endpoint:** /createAdmin
+- **Endpoint:** /updateAllStocks
 - **Request Body:**
     ```json
     {
-        "username": "admin1",
-        "password": "adminpass"
+        "date": "2024-03-20"
     }
     ```
 - **Response:** 200 OK
 
-### 2. Create Game
+### 2. Create User
+- **Description:** Creates a new user.
+- **Method:** POST
+- **Endpoint:** /createUser
+- **Request Body:**
+    ```json
+    {
+        "username": "testUser",
+        "password": "testPassword",
+        "isAdmin": false
+    }
+    ```
+- **Response:** 200 OK
+
+### 3. Create Game
 - **Description:** Creates a new game.
 - **Method:** POST
 - **Endpoint:** /createGame
 - **Request Body:**
     ```json
     {
-        "adminUsername": "admin1",
-        "password": "adminpass",
         "startingCash": 1000
     }
     ```
 - **Response:** 200 OK
 
-### 3. Register Player
-- **Description:** Registers a new player for the game.
+### 4. Get Current Game Sessions
+- **Description:** Retrieves information about current game sessions.
+- **Method:** GET
+- **Endpoint:** /getCurrentGameSessions
+- **Response:** 200 OK
+
+### 5. Add Player To Game
+- **Description:** Adds a player to a game.
 - **Method:** POST
-- **Endpoint:** /registerPlayer
+- **Endpoint:** /addPlayerToGame
 - **Request Body:**
     ```json
     {
-        "gameId": "f10426b8-6eb4-4e7a-92d7-0eda34f8d465",
-        "playerUsername": "player1",
-        "password": "p1pass"
+        "playerUsername": "testUser",
+        "gameId": "<gameId>"
     }
     ```
 - **Response:** 200 OK
 
-### 4. Buy Stock
+### 6. Buy Stock
 - **Description:** Allows a player to buy stocks.
 - **Method:** POST
 - **Endpoint:** /buyStock
 - **Request Body:**
     ```json
     {
-        "username": "player1",
-        "stockSymbol": "A",
-        "quantity": 2
+        "username": "testUser",
+        "stockSymbol": "AAPL",
+        "quantity": 5
     }
     ```
 - **Response:** 200 OK
 
-### 5. Sell Stock
+### 7. Sell Stock
 - **Description:** Allows a player to sell stocks.
 - **Method:** POST
 - **Endpoint:** /sellStock
 - **Request Body:**
     ```json
     {
-        "username": "player1",
-        "stockSymbol": "A",
+        "username": "testUser",
+        "stockSymbol": "AAPL",
         "quantity": 2
     }
     ```
 - **Response:** 200 OK
 
-### 6. Get Portfolio
+### 8. Get Portfolio
 - **Description:** Retrieves a player's portfolio.
 - **Method:** GET
 - **Endpoint:** /portfolio/:playerUsername
 - **Response:** 200 OK
 
-### 7. Get Transactions
+### 9. Get Transactions
 - **Description:** Retrieves a player's transaction history.
 - **Method:** GET
 - **Endpoint:** /getTransactions/:playerUsername
 - **Response:** 200 OK
 
-### 8. End Game
+### 10. End Game
 - **Description:** Ends the game and determines the winner.
 - **Method:** POST
 - **Endpoint:** /endGame
+- **Request Body:**
+    ```json
+    {
+        "gameId": "<gameId>"
+    }
+    ```
 - **Response:** 200 OK
-
-## Example API Calls
-
-### Fetch All Stocks from polygon.io and write into a MongoDB Collection
-* POST http://localhost:3000/updateAllStocks/2024-03-20
-
-### Create Admin
-* POST http://localhost:3000/createAdmin
-{ 
-    "username": "admin1",
-    "password": "adminpass"
-}
-
-### Create Game
-* POST http://localhost:3000/createGame
-{
-    "adminUsername": "admin1",
-    "password": "adminpass",
-    "startingCash": 1000
-}
-
-
-### Register Player
-
-* POST http://localhost:3000/registerPlayer
-{
-    "gameId": "f10426b8-6eb4-4e7a-92d7-0eda34f8d465",
-    "playerUsername": "player1",
-    "password": "p1pass"
-}
-
-### Buy Stock
-* POST http://localhost:3000/buyStock
-{
-    "username": "player1",
-    "stockSymbol": "A",
-    "quantity": 2
-}
-
-### Sell Stock
-* POST http://localhost:3000/sellStock
-{
-    "username": "player1",
-    "stockSymbol": "A",
-    "quantity": 2
-}
-### Get Portfolio
-* GET http://localhost:3000/portfolio/player1
-
-### Get Transactions
-* GET http://localhost:3000/getTransactions/player1
-
-###  End Game
-* POST http://localhost:3000/endGame
 
 ------
 # Project Part-I
