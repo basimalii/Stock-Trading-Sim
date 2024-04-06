@@ -1,122 +1,97 @@
-import assert from 'assert'
-import supertest from 'supertest'
-import { dbClean, dbCount, dbClose } from "./apiHack.mjs"
-import { v4 as uuidv4 } from 'uuid';
+import assert from 'assert';
+import supertest from 'supertest';
+import { connectToDB, closeDBConnection } from '../server/utils/db.js';
+import { getGameDataCollection, getTradingInfoCollection } from '../server/utils/db.js';
+import { createUser, createGame, addPlayerToGame, buyStock, sellStock, getPortfolio, getPlayerTransactions, endGame, writeAllStocksToCollection, getCurrentGameSessions } from '../server/routes/api.js';
 
-var request = supertest("http://localhost:3000")
+const request = supertest("http://localhost:3000");
 
-after(async () => {  
-    await dbClose()
-})
-
-// const adminId = uuidv4();
-// const playerId = uuidv4();
-// const gameId = uuidv4();
-
-describe('POST /updateAllStocks', function() {
-    var tests = [{ name: 'attempt1', args: ["2024-03-20"], expected: 200}];
-
-    tests.forEach(function(test){
-        it(`POST /updateAllStocks ${test.name}`, async function() {
-            
-            let response = await request.post('/updateAllStocks/2024-03-20')
-                                        .send()
-                                        .set('Content-Type', 'application/json');   
-
-            assert.equal(test.expected, response.status)
-        });
-    });
-})
-
-describe('POST /createAdmin', function() {
-    it('should return 200 when creating admin', async function() {
-        let response = await request.post('/createAdmin')
-            .send({
-                "username": "admin",
-                "password": "adminpass"
-            })
-            .set('Content-Type', 'application/json');
-
-        assert.equal(200, response.status);
-    });
+before(async () => {
+  await connectToDB();
 });
 
-describe('POST /createGame', function() {
-    it('should return 200 when creating a game', async function() {
-        let response = await request.post('/createGame')
-            .send({
-                "adminUsername": "admin",
-                "password": "adminpass",
-                "startingCash": 1000
-            })
-            .set('Content-Type', 'application/json');
-
-        assert.equal(200, response.status);
-    });
+after(async () => {
+  await closeDBConnection();
 });
 
-describe('POST /registerPlayer', function() {
-    it('should return 200 when registering a player', async function() {
-        let response = await request.post('/registerPlayer')
-            .send({
-                "playerUsername": "player1",
-                "password": "p1pass"
-            })
-            .set('Content-Type', 'application/json');
+describe('API Endpoints', function () {
+  let gameId;
+  let playerUsername;
 
-        assert.equal(200, response.status);
+  describe('POST /updateAllStocks', function () {
+    it('should update all stocks and return 200', async function () {
+      const response = await request.post('/updateAllStocks').send({ date: "2024-03-20" });
+      assert.equal(response.status, 200);
     });
-});
+  });
 
-describe('POST /buyStock', function() {
-    it('should return 200 when buying stock', async function() {
-        let response = await request.post('/buyStock')
-            .send({
-                "username": "player1",
-                "stockSymbol": "A",
-                "quantity": 2
-            })
-            .set('Content-Type', 'application/json');
-
-        assert.equal(200, response.status);
+  describe('POST /createUser', function () {
+    it('should create a new user and return 200', async function () {
+      const response = await request.post('/createUser').send({ username: "testUser", password: "testPassword", isAdmin: false });
+      assert.equal(response.status, 200);
     });
-});
+  });
 
-describe('POST /sellStock', function() {
-    it('should return 200 when selling stock', async function() {
-        let response = await request.post('/sellStock')
-            .send({
-                "username": "player1",
-                "stockSymbol": "A",
-                "quantity": 2
-            })
-            .set('Content-Type', 'application/json');
-
-        assert.equal(200, response.status);
+  describe('POST /createGame', function () {
+    it('should create a new game and return 200', async function () {
+      const response = await request.post('/createGame').send({ startingCash: 1000 });
+      assert.equal(response.status, 200);
+      let gameDataCollection = await getGameDataCollection();
+      let games = await gameDataCollection.findOne();
+      gameId = games.gameId;
     });
-});
+  });
 
-describe('GET /portfolio/:playerUsername', function() {
-    it('should return 200 when getting player portfolio', async function() {
-        let response = await request.get('/portfolio/player1');
-
-        assert.equal(200, response.status);
+  describe('GET /getCurrentGameSessions', function () {
+    it('should return current game sessions and return 200', async function () {
+      const response = await request.get('/getCurrentGameSessions');
+      assert.equal(response.status, 200);
     });
-});
+  });
 
-describe('GET /getTransactions/:playerUsername', function() {
-    it('should return 200 when getting player transactions', async function() {
-        let response = await request.get('/getTransactions/player1');
-
-        assert.equal(200, response.status);
+  describe('POST /addPlayerToGame', function () {
+    it('should add a player to the game and return 200', async function () {
+      const response = await request.post('/addPlayerToGame').send({ playerUsername: "testUser", gameId: gameId });
+      assert.equal(response.status, 200);
+      playerUsername = "testUser";
     });
-});
+  });
 
-describe('POST /endGame', function() {
-    it('should return 200 when ending the game', async function() {
-        let response = await request.post('/endGame');
-
-        assert.equal(200, response.status);
+  describe('POST /buyStock', function () {
+    it('should buy stock for a player and return 200', async function () {
+      const response = await request.post('/buyStock').send({ username: playerUsername, stockSymbol: "AAPL", quantity: 5 });
+      assert.equal(response.status, 200);
     });
+  });
+
+  describe('POST /sellStock', function () {
+    it('should sell stock for a player and return 200', async function () {
+      const response = await request.post('/sellStock').send({ username: playerUsername, stockSymbol: "AAPL", quantity: 2 });
+      assert.equal(response.status, 200);
+    });
+  });
+
+  describe('GET /portfolio/:playerUsername', function () {
+    it('should return the player\'s portfolio and return 200', async function () {
+      const response = await request.get(`/portfolio/${playerUsername}`);
+      assert.equal(response.status, 200);
+    });
+  });
+
+  describe('GET /getTransactions/:playerUsername', function () {
+    it('should return the player\'s transactions and return 200', async function () {
+      const response = await request.get(`/getTransactions/${playerUsername}`);
+      assert.equal(response.status, 200);
+    });
+  });
+
+
+  describe('POST /endGame', function () {
+    it('should end the game and return 200', async function () {
+      const response = await request.post('/endGame').send({ gameId: gameId });
+      assert.equal(response.status, 200);
+    });
+  });
+
 });
 
