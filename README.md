@@ -9,6 +9,14 @@ From an admin’s perspective, they have the power to create and manage games. T
 
 ---
 
+# Stock Trading Game Part-III
+The UI implementation for the Stock Trading Game Part-III offers a seamless and intuitive experience for users to buy and sell stocks, manage portfolios, and compete in the game. Designed UI with HTML, CSS, and JavaScript, it provides a visually appealing and user-centric design that enhances the overall stock trading simulation experience.
+
+### Video Demo Link:
+[[Link to the Google Drive folder](https://drive.google.com/drive/u/1/folders/1FITcuZoQKNp3QNOZ_pKAItdV_3KktOxH)]
+
+---
+
 # Stock Trading Game Part-II
 
 ## How to run the server and test the APIs?
