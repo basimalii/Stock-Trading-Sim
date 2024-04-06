@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Join Game</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh;
+            background-color: #f4f4f4;
+            padding-top: 80px;
+            /* Adjusted to accommodate header height */
+        }
+
+        header {
+            background-color: #333;
+            padding: 5px;
+            text-align: center;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+        }
+
+        header h1 {
+            color: white;
+            mix-blend-mode: difference;
+            /* This will make the text color contrast with the background color */
+        }
+
+        .container {
+            width: 20%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .button {
+            background-color: #4CAF50;
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 16px;
+            margin: 10px 2px;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        #games {
+            margin-top: 20px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            color: #333;
+        }
+
+        input[type=text] {
+            padding: 10px;
+            margin: 10px 0;
+            width: 100%;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>Stock Trading Simulation Web App</h1>
+    </header>
+    <div class="container">
+        <h2>Join a Game</h2>
+        <div id="games"></div>
+        <input type="text" id="username" placeholder="Enter username">
+        <input type="text" id="gameId" placeholder="Enter game ID">
+        <button class="button" id="joinGame">Join Game</button>
+        <div id="sessions">
+            <h2 class="heading">Current Game Sessions</h2>
+        </div>
+    </div>
+
+    <script>
+    document.getElementById('joinGame').addEventListener('click', async () => {
+        const username = document.getElementById('username').value;
+        const gameId = document.getElementById('gameId').value;
+        const response = await fetch('/addPlayerToGame', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ playerUsername: username, gameId: gameId }),
+        });
+        const data = await response.text();
+        if (response.ok) {
+            window.location.href = '/client/trading.html';
+        } else {
+            alert(data);
+        }
+    });
+
+        async function getSessions() {
+            const response = await fetch('/getCurrentGameSessions', {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+            });
+
+            if (response.status === 200) {
+                const games = await response.json();
+                const sessionsDiv = document.getElementById('sessions');
+                sessionsDiv.innerHTML = '';
+                const heading = document.createElement('h2');
+                heading.classList.add('heading');
+                heading.textContent = 'Current Game Sessions';
+                sessionsDiv.appendChild(heading);
+                const list = document.createElement('ul');
+                games.forEach(game => {
+                    const listItem = document.createElement('li');
+                    listItem.classList.add('game-item');
+                    listItem.innerHTML = `<strong>Game ID:</strong> ${game.gameId}<br><strong>Starting Cash:</strong> ${game.startingCash}`;
+                    // listItem.style.borderBottom = '1px dotted #333';
+                    list.appendChild(listItem);
+                    const line = document.createElement('hr');
+                    listItem.appendChild(line);
+                });
+                sessionsDiv.appendChild(list);
+            } else {
+                console.error(`Error: ${response.status}`);
+            }
+        }
+
+        getSessions();
+        setInterval(getSessions, 5000); // Refresh every 5 seconds
+    </script>
+</body>
+
+</html>

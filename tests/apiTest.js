@@ -9,8 +9,9 @@ after(async () => {
     await dbClose()
 })
 
-const adminId = uuidv4();
-const playerId = uuidv4();
+// const adminId = uuidv4();
+// const playerId = uuidv4();
+// const gameId = uuidv4();
 
 describe('POST /updateAllStocks', function() {
     var tests = [{ name: 'attempt1', args: ["2024-03-20"], expected: 200}];
@@ -31,7 +32,7 @@ describe('POST /createAdmin', function() {
     it('should return 200 when creating admin', async function() {
         let response = await request.post('/createAdmin')
             .send({
-                "username": adminId,
+                "username": "admin",
                 "password": "adminpass"
             })
             .set('Content-Type', 'application/json');
@@ -44,7 +45,7 @@ describe('POST /createGame', function() {
     it('should return 200 when creating a game', async function() {
         let response = await request.post('/createGame')
             .send({
-                "adminUsername": adminId,
+                "adminUsername": "admin",
                 "password": "adminpass",
                 "startingCash": 1000
             })
@@ -58,8 +59,7 @@ describe('POST /registerPlayer', function() {
     it('should return 200 when registering a player', async function() {
         let response = await request.post('/registerPlayer')
             .send({
-                "gameId": "f10426b8-6eb4-4e7a-92d7-0eda34f8d465",
-                "playerUsername": playerId,
+                "playerUsername": "player1",
                 "password": "p1pass"
             })
             .set('Content-Type', 'application/json');
@@ -72,7 +72,7 @@ describe('POST /buyStock', function() {
     it('should return 200 when buying stock', async function() {
         let response = await request.post('/buyStock')
             .send({
-                "username": playerId,
+                "username": "player1",
                 "stockSymbol": "A",
                 "quantity": 2
             })
@@ -86,7 +86,7 @@ describe('POST /sellStock', function() {
     it('should return 200 when selling stock', async function() {
         let response = await request.post('/sellStock')
             .send({
-                "username": playerId,
+                "username": "player1",
                 "stockSymbol": "A",
                 "quantity": 2
             })

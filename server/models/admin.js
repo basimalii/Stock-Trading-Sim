@@ -17,6 +17,7 @@ export class Admin extends User {
         let gameDataCollection = await getGameDataCollection();
         let startTime = new Date();
         await gameDataCollection.insertOne({
+            "isGameRunning": true,
             "gameId": gameId,
             "startTime": startTime,
             "startingCash": startingCash,
@@ -48,8 +49,13 @@ export class Admin extends User {
         return portfolioValue;
     }
 
+    static async getCurrentGameSessions() {
+        let gameDataCollection = await getGameDataCollection();
+        let games = await gameDataCollection.find({ 'isGameRunning': true }).toArray();
+        return games;
+    }
 
-    static async endGame() {
+    static async endGame(gameId) {
         let highestPortfolioValue = 0;
         let userWithHighestPortfolioValue;
         let collection = await getTradingInfoCollection();
@@ -63,7 +69,9 @@ export class Admin extends User {
             }
         }
         let gameDataCollection = await getGameDataCollection(); // Ensure you await the result if getGameDataCollection is asynchronous
-        await gameDataCollection.updateOne({ 'username': userWithHighestPortfolioValue }, { $set: { 'winner': userWithHighestPortfolioValue } });
+        console.log(gameId);
+        await gameDataCollection.updateOne({'gameId': gameId}, { $set: { 'isGameRunning': false }});
+        await gameDataCollection.updateOne({ 'username': userWithHighestPortfolioValue }, { $set: { 'winner': userWithHighestPortfolioValue, 'isGameRunning': false } });
         return (`Game ended! ${userWithHighestPortfolioValue} wins! ${userWithHighestPortfolioValue} had a portfolio worth of $${highestPortfolioValue.toFixed(2)}!
         \nGame ended at ${new Date()}`);
     }    

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Admin Page</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh;
+            background-color: #f4f4f4;
+            padding-top: 80px;
+        }
+
+        header {
+            background-color: #333;
+            color: white;
+            padding: 5px;
+            text-align: center;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+        }
+
+        header h1 {
+            color: white;
+            mix-blend-mode: difference;
+        }
+
+        .container {
+            width: 40%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .button {
+            background-color: #4CAF50;
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 16px;
+            margin: 10px 2px;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        #endGame {
+            background-color: rgb(105, 17, 17); /* Set the background color to red */
+        }
+
+        #sessions {
+            margin-top: 20px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h2 {
+            color: #333;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>Stock Trading Simulation Web App</h1>
+    </header>
+    <div class="container">
+        <h2>Admin Panel</h2>
+        <button class="button" id="createGame">New Game</button>
+        <button class="button" id="endGame">End Game</button>
+        <div id="sessions">
+            <h2 class="heading">Current Game Sessions</h2>
+        </div>
+    </div>
+
+    <script>
+        async function getSessions() {
+            const response = await fetch('/getCurrentGameSessions', {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+            });
+
+            if (response.status === 200) {
+                const games = await response.json();
+                const sessionsDiv = document.getElementById('sessions');
+                sessionsDiv.innerHTML = '';
+                const heading = document.createElement('h2');
+                heading.classList.add('heading');
+                heading.textContent = 'Current Game Sessions';
+                sessionsDiv.appendChild(heading);
+                const list = document.createElement('ul');
+                games.forEach(game => {
+                    const listItem = document.createElement('li');
+                    listItem.classList.add('game-item');
+                    listItem.innerHTML = `<strong>Game ID:</strong> ${game.gameId}<br><strong>Starting Cash:</strong> ${game.startingCash}`;
+                    // listItem.style.borderBottom = '1px dotted #333';
+                    list.appendChild(listItem);
+                    const line = document.createElement('hr');
+                    listItem.appendChild(line);
+                });
+                sessionsDiv.appendChild(list);
+            } else {
+                console.error(`Error: ${response.status}`);
+            }
+        }
+
+        document.getElementById('createGame').addEventListener('click', async () => {
+            const startingCash = parseInt(prompt('Enter starting cash value:'), 10);
+            const response = await fetch('/createGame', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ startingCash }),
+            });
+            const data = await response.text();
+            alert(data);
+        });
+
+        document.getElementById('endGame').addEventListener('click', async () => {
+            let gameId = prompt('Enter Game ID:');
+            while (gameId !== null && gameId.trim() === '') {
+                alert('Please enter a Game ID.');
+                gameId = prompt('Enter Game ID:');
+            }
+            if (gameId !== null) {
+                const response = await fetch('/endGame', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ gameId }),
+                });
+                const data = await response.text();
+                alert(data);
+            }
+        });
+
+        getSessions();
+        setInterval(getSessions, 5000); // Refresh every 5 seconds
+    </script>
+</body>
+
+</html>

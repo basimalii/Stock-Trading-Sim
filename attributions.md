@@ -9,3 +9,7 @@
 * Used ChatGPT to quickly obtain JavaScript syntax.
 * Used ChatGPT for debugging assistance.
 * Consulted Bilal Naseer for guidance on implementing the buy/sell stock methods.
+
+**Part-III Attrributions:**
+* Used ChatGPT to quickly obtain JavaScript syntax.
+* Used ChatGPT for debugging assistance.

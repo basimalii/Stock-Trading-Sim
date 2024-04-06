@@ -8,11 +8,13 @@ import { v4 as uuidv4 } from 'uuid';
 
 const get = axios.get;
 
+// let gameId = uuidv4(); // Generate a UUID
+
 // Example query: https://api.polygon.io/v2/aggs/grouped/locale/us/market/stocks/2024-03-19?adjusted=true&apiKey=cV0eP8rZu09t9nVRFGHTBbZgI7RgpAsv
 // date parameter must be in the following format, passed as string: "YYYY-MM-DD"
 export async function writeAllStocksToCollection(req, res) {
-    console.log("Inside writeAllStocksToCollection");
-    const date = req.params.date; // Assuming the date parameter is passed in the URL as a parameter named 'date'
+    // console.log("Inside writeAllStocksToCollection");
+    const date = req.body.date; // Assuming the date parameter is sent in the request body
     try {
         let url = 'https://api.polygon.io/v2/aggs/grouped/locale/us/market/stocks/';
         let apiKey = 'cV0eP8rZu09t9nVRFGHTBbZgI7RgpAsv';
@@ -21,7 +23,6 @@ export async function writeAllStocksToCollection(req, res) {
 
         // Check if the collection is not empty before deleting
         let count = await allStocks.countDocuments({});
-        // console.log("count: ", count);
         if (count > 0) {
             await allStocks.deleteMany({});
             console.log(`Deleted ${count} documents from 'allStocks' collection.`);
@@ -31,88 +32,83 @@ export async function writeAllStocksToCollection(req, res) {
         await allStocks.insertMany(apiRes.data.results);
 
         res.status(200).send("Successfully retrieved all the stocks and added them to the 'allStocks' collection.");
+        let newCount = await allStocks.countDocuments({});
+        console.log(`Added ${newCount} documents to the 'allStocks' collection.`);
     } catch (error) {
         console.error(error);
         res.status(404).send("Failed to update all stocks collection");
     }
 }
 
-export async function createAdmin(req, res) {
-    const { username, password } = req.body;
+export async function createUser(req, res) {
+    const { username, password, isAdmin } = req.body;
 
     try {
-        let admin = new Admin(username, password, true);
         let collection = await getUserInfoCollection();
-        let isExistingAdmin = await collection.findOne({ 'username': username, 'password': password });
-        if (!isExistingAdmin) {
-            await admin.registerUser();
-            res.status(200).send('Admin user created successfully');
+        let isExistingPlayer = await collection.findOne({ 'username': username, 'password': password });
+        if (!isExistingPlayer) {
+            let player = new User(username, password, isAdmin);
+            await player.registerUser();
+            res.status(200).send('Player created successfully');
         } else {
-            res.status(400).send('This admin already exists.');
+            res.status(200).send('Player exists, sucessfully logged in');
         }
     } catch (error) {
         console.error(error);
-        res.status(500).send('Internal Server Error');
+        res.status(500).send('Username already in use. Please try a different username.');
     }
 }
 
 export async function createGame(req, res) {
-    const { adminUsername, password, startingCash } = req.body;
+    const startingCash = parseInt(req.body.startingCash);
     try {
-        let userCollection = await getUserInfoCollection();
-        let gameCollection = await getGameDataCollection();
         let gameId = uuidv4(); // Generate a UUID
-        let isAdmin = await userCollection.findOne({ 'username': adminUsername, 'password': password }, { 'isAdmin': 1 });
-        if (isAdmin) {
-            await Admin.createGame(gameId, startingCash);
-            res.status(200).send('Game created successfully');
-        } else {
-            res.status(403).send('Unauthorized: Only admin can create a game');
-        }
+        await Admin.createGame(gameId, startingCash);
+        res.status(200).send('Game created successfully');
     } catch (error) {
         console.error(error);
         res.status(500).send('Internal Server Error');
     }
 }
 
-// Register a new player
-export async function registerPlayer(req, res) {
-    const { gameId, playerUsername, password } = req.body;
+export async function getCurrentGameSessions(req, res){
     try {
-        let collection = await getUserInfoCollection();
-        try {
-            const user = new User(playerUsername, password, false);
-            await user.registerUser();
-            await User.registerPlayer(gameId, playerUsername);
-            res.status(200).send('Player registered successfully');
-        } catch (error) {
-            if (error.code === 11000) { // Duplicate key error
-                res.status(400).send('Player already registered');
-            } else {
-                throw error; // Rethrow other errors
-            }
-        }
+        const games = await Admin.getCurrentGameSessions();
+        res.status(200).json(games);
     } catch (error) {
         console.error(error);
-        res.status(500).send('Failed to register player');
+        res.status(500).send('Internal Server Error');
     }
 }
+
+// Add a player to an existing game
+export async function addPlayerToGame(req, res) {
+    const { playerUsername, gameId } = req.body;
+    try {
+        await User.registerPlayer(gameId, playerUsername);
+        res.status(200).send('Player registered successfully');
+    } catch (error) {
+        if (error.code === 11000) {
+            res.status(400).send('Player already registered');
+        } else {
+            throw error;
+        }
+    }
+} 
 
 // Get player's portfolio
 export async function getPortfolio(req, res) {
     try {
-        console.log("req params: ", req.params);
         const { playerUsername } = req.params;
-        Admin.getPortfolioValue(playerUsername); // updates and returns the player's portfolio value
-        let tradingInfoCollection = await getTradingInfoCollection();
+        await Admin.getPortfolioValue(playerUsername); // updates and returns the player's portfolio value
+        const tradingInfoCollection = await getTradingInfoCollection();
         const portfolio = await tradingInfoCollection.findOne({ username: playerUsername });
         if (!portfolio) {
-            res.status(404).send('Portfolio not found');
-            return;
+            return res.status(404).send('Portfolio not found');
         }
         res.status(200).json(portfolio);
-    } catch (err) {
-        console.error(err);
+    } catch (error) {
+        console.error(error);
         res.status(500).send('Internal Server Error');
     }
 }
@@ -198,9 +194,27 @@ export async function sellStock(req, res) {
     }
 };
 
+// export async function getPlayerTransactions(req, res) {
+//     try {
+//         // console.log("req params: ", req.params);
+//         const { playerUsername } = req.params;
+//         let tradingInfoCollection = await getTradingInfoCollection();
+//         const player = await tradingInfoCollection.findOne({ username: playerUsername });
+//         if (!player) {
+//             res.status(404).send('Player not found');
+//             return;
+//         }
+//         const transactions = await getTransactions(playerUsername);
+//         // console.log("transactions:", transactions);
+//         res.status(200).json(transactions);
+//     } catch (err) {
+//         console.error(err);
+//         res.status(500).send('Internal Server Error');
+//     }
+// }
+
 export async function getPlayerTransactions(req, res) {
     try {
-        // console.log("req params: ", req.params);
         const { playerUsername } = req.params;
         let tradingInfoCollection = await getTradingInfoCollection();
         const player = await tradingInfoCollection.findOne({ username: playerUsername });
@@ -208,9 +222,7 @@ export async function getPlayerTransactions(req, res) {
             res.status(404).send('Player not found');
             return;
         }
-        const transactions = await getTransactions(playerUsername);
-        // console.log("transactions:", transactions);
-        res.status(200).json(transactions);
+        res.status(200).json(player.transactionHistory);
     } catch (err) {
         console.error(err);
         res.status(500).send('Internal Server Error');
@@ -219,7 +231,8 @@ export async function getPlayerTransactions(req, res) {
 
 export async function endGame(req, res) {
     try {
-        const result = await Admin.endGame();
+        const { gameId } = req.body;
+        const result = await Admin.endGame(gameId);
         res.status(200).send(result);
     } catch (error) {
         console.error(error);
