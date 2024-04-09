@@ -1,10 +1,15 @@
 
 
+
+
+
 # Part III Feedback CS3100 (due Apr 5, 2024)
 
 ## Evaluation
 
 Only aspects of the submission the marker can reasonably understand from your README will be credited.
+
+> Good
 
 Credit will be equally divided among 9 features, portioned as follows:
 
@@ -89,7 +94,7 @@ Credit will be equally divided among 9 features, portioned as follows:
     * **6/6 points**: video demo and running code demonstrate working code as operated from client-side interface
 
 
-**00/144 points** total
+* **144/144 points** TOTAL
 
 
 
